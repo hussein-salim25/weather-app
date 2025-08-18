@@ -1,103 +1,106 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Weather App</title>
-    <link rel="stylesheet" href="./style.css" />
-    <!-- Optional icons (Bootstrap Icons) -->
-    <!-- Favicon -->
-<link rel="icon" type="image/x-icon" href="favicon.ico/favicon.ico">
-<link rel="apple-touch-icon" sizes="180x180" href="favicon.ico/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon.ico/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon.ico/favicon-16x16.png">
-<link rel="manifest" href="favicon.ico/site.webmanifest">
-
-  </head>
-  <body>
-    <!-- Loading screen -->
-    <div id="loadingScreen" class="loading-screen hidden">
-      <div class="spinner"></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weather App</title>
+  <meta name="description" content="A stunning glassmorphic weather app with live background video." />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon.ico/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.ico/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon.ico/favicon-16x16.png">
+  <link rel="manifest" href="favicon.ico/site.webmanifest">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <noscript>
+    <div style="padding:1rem;background:#111;color:#fff;text-align:center">
+      This app requires JavaScript to run.
     </div>
+  </noscript>
 
-    <!-- Background video (optional; add /videos/morning.mp4 etc to enable) -->
-    <video id="bgvideo" autoplay muted loop playsinline class="hidden">
+  <!-- Loading overlay -->
+  <div id="loadingScreen" class="loading-screen hidden" aria-live="polite" aria-busy="true">
+    <div class="spinner" role="status" aria-label="Loading"></div>
+  </div>
+
+  <!-- Background video -->
+  <video id="bgvideo" autoplay muted loop playsinline class="hidden" aria-hidden="true">
     <source id="bgvideoSource" src="" type="video/mp4">
-</video>
+  </video>
 
+  <main class="container">
+    <header class="header card">
+      <div class="brand">
+        <i class="bi bi-cloud-sun"></i>
+        <span class="brand-text">Weather</span>
+      </div>
 
-    <main class="container">
-      <header class="header">
-        <div class="brand">
-          <i class="bi bi-cloud-sun"></i>
-          <span>Weather</span>
-        </div>
+      <form id="searchForm" class="search" autocomplete="off">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input id="searchInput" type="text" placeholder="Search for a city (e.g. London)" aria-label="Search city" />
+        <button type="submit" class="btn">Search</button>
+      </form>
 
-        <form id="searchForm" class="search">
-          <i class="bi bi-search"></i>
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="Search for a city (e.g. London)"
-            aria-label="Search city"
-          />
-          <button type="submit">Search</button>
-        </form>
+      <div class="unit">
+        <label for="unitSelect" class="sr-only">Units</label>
+        <select id="unitSelect" aria-label="Units">
+          <option value="metric" selected>°C</option>
+          <option value="imperial">°F</option>
+        </select>
+      </div>
+    </header>
 
-        <div class="unit">
-          <label for="unitSelect" class="sr-only">Units</label>
-          <select id="unitSelect">
-            <option value="metric" selected>°C</option>
-            <option value="imperial">°F</option>
-          </select>
-        </div>
-      </header>
+    <!-- Current -->
+    <section id="current" class="card current fade-in-up">
+      <div class="left">
+        <h2 class="place"><span class="city">-</span>, <span class="country">-</span></h2>
+        <p class="datetime"><span class="date">--</span> • <span class="time">--:--</span></p>
 
-      <section id="current" class="card current">
-        <div class="left">
-          <h2 class="place"><span class="city">-</span>, <span class="country">-</span></h2>
-          <p class="datetime">
-            <span class="date">--</span> • <span class="time">--:--</span>
-          </p>
-          <div class="temp-row">
-            <img class="icon" alt="icon" />
-            <div>
-              <div class="temp">--°</div>
-              <div class="cond">-</div>
-            </div>
+        <div class="temp-row">
+          <img class="icon" alt="Weather icon" />
+          <div>
+            <div class="temp">--°</div>
+            <div class="cond">-</div>
           </div>
         </div>
-        <ul class="right facts">
-          <li><i class="bi bi-wind"></i> Wind: <span class="wind">-</span></li>
-          <li><i class="bi bi-moisture"></i> Humidity: <span class="humidity">-</span></li>
-          <li><i class="bi bi-speedometer2"></i> Pressure: <span class="pressure">-</span></li>
-          <li><i class="bi bi-sunrise"></i> Sunrise: <span class="sunrise">-</span></li>
-          <li><i class="bi bi-sunset"></i> Sunset: <span class="sunset">-</span></li>
-          <li><i class="bi bi-thermometer-half"></i> Feels like: <span class="feels">-</span></li>
-          <li><i class="bi bi-cloud-drizzle"></i> Precip: <span class="precip">-</span></li>
-        </ul>
-      </section>
+      </div>
 
-      <section class="card">
-        <h3>Next Hours</h3>
-        <div id="hourly" class="row-scroll"></div>
-      </section>
+      <ul class="right facts">
+        <li><i class="bi bi-wind"></i> Wind: <span class="wind">-</span></li>
+        <li><i class="bi bi-moisture"></i> Humidity: <span class="humidity">-</span></li>
+        <li><i class="bi bi-speedometer2"></i> Pressure: <span class="pressure">-</span></li>
+        <li><i class="bi bi-sunrise"></i> Sunrise: <span class="sunrise">-</span></li>
+        <li><i class="bi bi-sunset"></i> Sunset: <span class="sunset">-</span></li>
+        <li><i class="bi bi-thermometer-half"></i> Feels like: <span class="feels">-</span></li>
+        <li><i class="bi bi-cloud-drizzle"></i> Precip: <span class="precip">-</span></li>
+      </ul>
+    </section>
 
-      <section class="card">
-        <h3>5-Day Forecast</h3>
-        <div id="daily" class="row-grid"></div>
-      </section>
+    <!-- Hourly -->
+    <section class="card">
+      <h3>Next Hours</h3>
+      <div id="hourly"></div>
+    </section>
 
-<footer class="footer">
-  <p>© 2025 WeatherApp. All rights reserved.</p>
-  <p>
-    Created by Hussein Salim 
-    (<a href="https://github.com/hussein-salim25" target="_blank"> hussein salim</a>) 
-    for Odin Projects
-  </p>
-</footer>
-    </main>
+    <!-- Daily -->
+    <section class="card">
+      <h3>5-Day Forecast</h3>
+      <div id="daily"></div>
+    </section>
 
-    <script src="./app.js" defer></script>
-  </body>
+    <footer class="footer card">
+      <p>© 2025 WeatherApp. All rights reserved.</p>
+      <p>
+        Created by Hussein Salim
+        (<a href="https://github.com/hussein-salim25" target="_blank" rel="noopener">hussein salim</a>)
+        for Odin Projects
+      </p>
+    </footer>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
 </html>
